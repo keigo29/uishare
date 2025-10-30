@@ -1,0 +1,16 @@
+.card{
+    width: calc(25% - 2rem);
+    .img{
+
+
+    overflow: hidden;
+    min-height: 5.5rem;
+    border-radius: 1.5rem;
+    box-shadow: 0px 2px 6px 0px rgba(0, 0, 0, 0.06);
+    img{
+        height: 100%;
+        width: 100%;
+
+    }
+    }
+}

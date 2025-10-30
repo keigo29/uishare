@@ -1,0 +1,22 @@
+.partsDetail{
+    .left{
+        width: calc(40% - 1rem);
+    }
+    .right{
+        width: calc(60% - 1rem);
+
+    }
+    .img{
+        width: 100%;
+        margin: 2rem 0;
+        object-fit: cover;
+        img{
+            width: 100%;
+        border-radius: 1.5rem;
+
+        }
+    }
+    .section{
+        margin-bottom: 2rem;
+    }
+}

@@ -1,0 +1,152 @@
+@charset "UTF-8";
+$window-max-width: 1980px;
+$window-base-width: 1200px;
+$window-mini-width: 980px;
+$tab: 1024px;
+$breakpoint-mobile: 756px;
+
+// @font-face {
+//     font-family: "Marion";
+//     src: url(../../fonts/marion-regular.ttf);
+// }
+
+
+//   @mixin Dino{
+//     font-family: "dinosaur", sans-serif;
+
+//   }
+
+@mixin pc-max {
+  @media screen and (min-width: ($window-max-width)) {
+    @content;
+  }
+}
+
+@mixin pc {
+  @media screen and (min-width: ($window-base-width)) {
+    @content;
+  }
+}
+
+@mixin pc-min {
+  @media screen and (max-width: ($window-base-width)) {
+    @content;
+  }
+}
+
+@mixin tab {
+  @media screen and (max-width: ($tab)) {
+    @content;
+  }
+}
+
+@mixin sp {
+  @media screen and (max-width: ($breakpoint-mobile)) {
+    @content;
+  }
+}
+
+html {
+  // scroll-behavior: smooth;
+  // scroll-padding-top: 70px; /* 固定ヘッダの高さ分 */
+
+  font-size: 0.859231vw;
+  // 計算式：　10(px) / 1200(px) * 100 = 0.83333333333333
+
+  @include pc {
+    font-size: 10px;
+  }
+
+  @include sp {
+    font-size: 2.666666666667vw;
+    // font-size: 0.52083333333Vw;
+  }
+}
+
+/* パソコンで見たときは"pc"のclassがついた画像が表示される */
+.pc {
+  display: block !important;
+}
+.sp {
+  display: none !important;
+}
+
+/* スマートフォンで見たときは"sp"のclassがついた画像が表示される */
+@include sp {
+  .pc {
+    display: none !important;
+  }
+  .sp {
+    display: block !important;
+    
+  }
+}
+
+body {
+
+//   max-width: $window-max-width;
+  min-width: auto;
+  margin: 0 auto;
+  font-size: 1.6rem;
+  color: rgb(0, 0, 0);
+  background-color: white;
+  @include sp {
+    overflow-x: hidden;
+  }
+}
+
+.Inner {
+  max-width: $window-base-width;
+  min-width: auto;
+  margin: 0 auto;
+  @include sp{
+    padding: 0 1.5rem;
+  }
+  &--min {
+    max-width: $window-mini-width;
+    @include sp {
+      max-width: 100%;
+      padding: 0;
+    }
+  }
+}
+
+.PageUp{
+    padding-top: 15rem;
+    @include sp {
+        padding-top: 11rem;
+    }
+}
+
+body{
+
+    font-family: "Zen Kaku Gothic New", sans-serif !important;
+}
+a{
+    text-decoration: none;
+    color: #080800;
+    cursor: pointer;
+    &:hover{
+        opacity: .8;
+    }
+}
+
+.single-page{
+    margin-top: 16rem;
+}
+
+.Archive__title{
+    font-size: 4rem;
+    font-weight: 400;
+}
+
+.inputButton{
+    background-color: #080800;
+
+    color: white;
+    border-radius: 2rem;
+    margin: 1rem auto;
+
+    width: 100% !important;
+}
+

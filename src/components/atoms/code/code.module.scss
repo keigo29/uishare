@@ -1,0 +1,52 @@
+.code{
+    padding: 1rem;
+    border: solid .1rem rgb(8, 81, 110);
+    border-radius: .5rem;
+    min-height: 5rem;
+    code{
+    font-size: 1.6rem;
+    color: #555555;
+
+    }
+}
+
+.textEdit{
+    background-color: black;
+    color: #EAEAEA;
+    padding: 1rem;
+
+    border-radius: 2.6rem;
+
+background: linear-gradient(328.32deg, #636363 -0.69%, #000000 99.37%);
+box-shadow: 0px 5px 15px rgba(0, 0, 0, 0.08);
+
+    font-family: 'Kode Mono', monospace !important; // ← 強制指定
+    h4{
+        font-size: 1.8rem;
+    color: #EAEAEA;
+    font-weight: 500;
+    line-height: 3rem;
+    padding-left: 1.3rem;
+    svg{
+        padding-right: 1rem;
+    }
+
+
+    }
+    .code{
+
+    background: linear-gradient(149.37deg, #F5F5F5 3.09%, #E6E6E6 95.32%);
+    box-shadow: 0px 2px 4px rgba(0, 0, 0, 0.01);
+    border-radius: 24px;
+    border: none;
+    padding: 2rem;
+    code{
+        font-size: 1.6rem;
+        line-height: 1.6;
+        font-weight: 500;
+        color: #131313;
+    font-family: 'Kode Mono', monospace !important; // ← 強制指定
+
+    }
+    }
+}

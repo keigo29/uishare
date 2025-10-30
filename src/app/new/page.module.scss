@@ -1,0 +1,30 @@
+.form{
+    padding: 1rem;
+    input,textarea{
+        width: calc(100% - 2.5rem);
+    }
+    input,textarea{
+        border: solid .1rem;
+         border-radius: .5rem;
+         padding: 1rem;
+         font-size: 1.7rem;
+    }
+    input{
+        min-height: 2rem;
+    }
+    span{
+        font-size: 1.6rem;
+        display: block;
+        margin-bottom: 1rem;
+        font-weight: 500;
+
+    }
+    &__label{
+       margin-top: 1.5rem;
+       
+    }
+    .new__label{
+        margin-top: 1.5rem;
+       
+    }
+}
