@@ -11,7 +11,7 @@ export default function page() {
       <Title label='ログイン/新規登録' />
     {/* ② GitHubログインボタン */}
     <button onClick={() => signIn('github')}>GitHubでログイン</button>
-
+    <br/>
     {/* ③ ログアウトボタン */}
     <button onClick={() => signOut()}>ログアウト</button>
   </section>

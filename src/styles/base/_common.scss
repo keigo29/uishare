@@ -5,17 +5,6 @@ $window-mini-width: 980px;
 $tab: 1024px;
 $breakpoint-mobile: 756px;
 
-// @font-face {
-//     font-family: "Marion";
-//     src: url(../../fonts/marion-regular.ttf);
-// }
-
-
-//   @mixin Dino{
-//     font-family: "dinosaur", sans-serif;
-
-//   }
-
 @mixin pc-max {
   @media screen and (min-width: ($window-max-width)) {
     @content;
