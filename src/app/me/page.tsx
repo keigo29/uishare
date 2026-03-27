@@ -42,6 +42,7 @@ export default async function page() {
     <div>
         <Container>
                 <Title label={profile?.name ? profile.name : "No Name"} /> 
+                {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                     src={profile?.image ?? "/avatar.svg"}
                     alt={profile?.name ?? "user"}
@@ -60,8 +61,6 @@ export default async function page() {
                     imageUrl={component.image}
                     category={component.category}
                     description={component.description}
-                    code={component.code} // ← ココ！
-                    style={component.style} // ← ココ！
                     />
                 ))}
               </Container>

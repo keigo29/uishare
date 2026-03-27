@@ -6,7 +6,6 @@ import styles from './page.module.scss'
 import { notFound } from "next/navigation";
 import Descrioption from "@/components/atoms/description/descrioption";
 import Code from "@/components/atoms/code/code";
-import Title from "@/components/atoms/title/title";
 
 export default async function partsDetail({ params }: { params: Promise<{ id: string }> }) {
     const {id} = await params;
@@ -22,7 +21,8 @@ export default async function partsDetail({ params }: { params: Promise<{ id: st
             <PageTitle label={component.name} />
             </div>
             <div className={styles.img}>
-            {component.image ? <img src={component.image} /> : <img src='/uploads/ui.png' />}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            {component.image ? <img src={component.image} alt={component.name} /> : <img src='/uploads/ui.png' alt="デフォルトUI画像" />}
             </div>
             <Descrioption label={component.description} />
             <div className={styles.TitleSection}>

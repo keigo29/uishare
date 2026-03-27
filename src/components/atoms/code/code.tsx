@@ -1,5 +1,5 @@
 "use client";
-import React, { useContext } from "react";
+import React from "react";
 import styles from "./code.module.scss";
 
 import { Kode_Mono } from "next/font/google";

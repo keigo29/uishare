@@ -5,7 +5,7 @@ import Container from "@/components/layout/Container/container";
 import Card from "@/components/molecules/Card/card";
 
 type ComponentData = {
-    id: number;
+    id: string;
     name: string;
     category: string;
     description: string;
@@ -44,8 +44,6 @@ export default function Parts() {
                         imageUrl={component.image}
                         category={component.category}
                         description={component.description}
-                        code={component.code} // ← ココ！
-                        style={component.style} // ← ココ！
                       />
                     )
                 }

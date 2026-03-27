@@ -7,14 +7,7 @@ import Container from "@/components/layout/Container/container";
 import { useRouter } from "next/navigation";
 
 
-type FormData = {
-    name: string;
-    category: string;
-    description: string;
-    code: string;
-    style: string;
-    image: string;
-};
+
 
 export default function New() {
     const [formData, setFormData] = useState({
@@ -103,7 +96,8 @@ export default function New() {
                     <div  className={styles.form__label}>
                
                         <span>プレビュー/スクリーンショット</span>
-                        {preview ?   <img src={preview} /> : <> </>}
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        {preview ?   <img src={preview} alt="プレビュー" /> : <> </>}
                         <input
                             name="image"
                             // text ステートが持っている入力中テキストの値を value として表示
