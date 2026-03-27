@@ -1,13 +1,19 @@
 import { NextResponse } from "next/server";
-import { db } from '@/lib/db'
+import { adminDb } from '@/lib/firebase/server'
 
 export const runtime = 'nodejs';
 
 
 export async function GET() {
-    const stmt = db.prepare(
-        "SELECT * FROM users ORDER BY created_at DESC"
-    );
-    const users = stmt.all() ;
-    return NextResponse.json(users);
+    try {
+        const snapshot = await adminDb.collection("users").orderBy("updatedAt", "desc").get();
+        const users = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+        return NextResponse.json(users);
+    } catch (error) {
+        console.error("GET users error:", error);
+        return NextResponse.json(
+            { error: "ユーザー取得中にエラーが発生しました。" },
+            { status: 500 }
+        );
+    }
 }

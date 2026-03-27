@@ -27,8 +27,8 @@ export default function New() {
     });
     const [preview,setPreview] = useState('');
 
-    const handleImageChange = (e)=>{
-
+    const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>)=>{
+        if (!e.target.files) return;
         const file = e.target.files[0]
         if (!file) {
             return

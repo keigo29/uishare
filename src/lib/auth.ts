@@ -4,17 +4,17 @@
 //       ルートハンドラ側(app/api/auth/[...nextauth]/route.ts)で利用する。
 // ポイント:
 //  - セッションはJWT方式に統一（App Routerとの相性◎）
-//  - GitHubログイン時に users を email 基準でUPSERT
-//  - JWTに users.id を埋め込み → session.user.id として使えるようにする
+//  - GitHubログイン時に users を email 基準でUPSERT(Firestore)
+//  - JWTに users.id (ここではemail) を埋め込み → session.user.id として使えるようにする
 //  - GitHubでメール非公開のユーザーは今回は拒否（設計を明確化）
 // 前提:
-//  - DB: better-sqlite3（/lib/db）
-//  - users.email は UNIQUE（インデックスor制約が必要）
+//  - DB: Firestore（/lib/firebase/server）
+//  - usersコレクションのドキュメントIDにemailを使用
 // ───────────────────────────────────────────────────────────────
 
 import type { NextAuthOptions } from "next-auth";
 import GitHubProvider from "next-auth/providers/github";
-import { db } from "@/lib/db";
+import { adminDb } from "@/lib/firebase/server";
 
 export const authOptions: NextAuthOptions = {
   // JWT戦略に固定（サーバレス/Route Handlerで扱いやすい）
@@ -27,21 +27,22 @@ export const authOptions: NextAuthOptions = {
     }),
   ],
   callbacks: {
-    // ① ログイン時: usersテーブルを email 基準でUPSERT
+    // ① ログイン時: usersコレクションを email 基準でUPSERT
     async signIn({ user }) {
       try {
         // GitHubがメール非公開のケースを明示的に拒否
         if (!user.email) return false;
 
-        // email一意を前提にUPSERT（INSERT or UPDATE）
-        db.prepare(`
-          INSERT INTO users(name, email, image)
-          VALUES(?,?,?)
-          ON CONFLICT(email)
-          DO UPDATE SET
-            name  = excluded.name,
-            image = excluded.image
-        `).run(user.name ?? null, user.email, user.image ?? null);
+        // emailをドキュメントIDとしてUPSERT（set merge: true）
+        await adminDb.collection("users").doc(user.email).set(
+          {
+            name: user.name ?? null,
+            email: user.email,
+            image: user.image ?? null,
+            updatedAt: new Date().toISOString(),
+          },
+          { merge: true }
+        );
 
         return true;
       } catch (e) {
@@ -50,20 +51,15 @@ export const authOptions: NextAuthOptions = {
       }
     },
 
-    // ② JWT生成/更新時: users.id を token.userId に詰める
+    // ② JWT生成/更新時: usersのID(ここではemail)を token.userId に詰める
     async jwt({ token, user }) {
       try {
         // 初回サインイン時は user.email、以降は token.email から解決
         const email = (user?.email ?? token.email) as string | undefined;
         if (email) {
-          const row = db
-            .prepare("SELECT id FROM users WHERE email = ?")
-            .get(email) as { id: number } | undefined;
-
-          if (row?.id) {
-            // token は自由拡張OKだが型的には any キャストが安全
-            (token as any).userId = row.id;
-          }
+          // FirestoreのusersコレクションはemailをIDとしているためそのまま使用
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          (token as any).userId = email;
         }
       } catch (e) {
         console.error("jwt callback error:", e);
@@ -74,7 +70,8 @@ export const authOptions: NextAuthOptions = {
     // ③ セッション作成時: token.userId を session.user.id へコピー
     async session({ session, token }) {
       if (session.user) {
-        (session.user as any).id = (token as any).userId as number | undefined;
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        (session.user as any).id = (token as any).userId as string | undefined;
       }
       return session;
     },

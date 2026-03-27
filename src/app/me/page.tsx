@@ -1,11 +1,10 @@
 import { getServerSession } from "next-auth"; // v4: これを使う
 import { authOptions } from "@/lib/auth";     // さっき定義したOptions
 import { redirect } from "next/navigation";
-import { db } from "@/lib/db";
+import { adminDb } from "@/lib/firebase/server";
 import Card from "@/components/molecules/Card/card";
 import Container from "@/components/layout/Container/container";
 import Title from "@/components/atoms/title/title";
-
 
 export default async function page() {
     const session = await getServerSession(authOptions);
@@ -13,25 +12,31 @@ export default async function page() {
     if(!user){
         redirect("/api/auth/signin")
     }
-    // ③ users.id の確定（session.user.id を優先。無ければ email → id 解決）
-    let userId = (user as any).id as number | undefined;
+
+    // users.id はFirestoreではemailを使用
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    let userId = (user as any).id as string | undefined;
     if(!userId && user.email){
-        const stmt = db.prepare('SELECT id FROM users WHERE email =?')
-        const result = stmt.get(session.user.email)
-        userId = result?.id ?? undefined;
+        userId = user.email;
     }
-     // ④ それでも取得できなければサインインへ（初回直後の同期ズレ対策）
-  if (!userId) redirect("/api/auth/signin");
+    if (!userId) redirect("/api/auth/signin");
 
-  // ⑤ プロフィール情報を必要な列だけ取得
-  const profile = db
-    .prepare("SELECT id, name, email, image, created_at FROM users WHERE id = ?")
-    .get(userId) as
-    | { id: number; name: string | null; email: string; image?: string | null; created_at?: string }
-    | undefined;
-    if(! profile){return}
+    // プロフィール情報を取得
+    const profileDoc = await adminDb.collection("users").doc(userId).get();
+    if(!profileDoc.exists){return}
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const profile = profileDoc.data() as any;
 
-  const components = db.prepare('SELECT id, name, category, image, created_at, user_id FROM components WHERE user_id = ? ORDER BY datetime(created_at) DESC').all(userId);
+    // コンポーネント取得
+    const componentsSnapshot = await adminDb.collection("components")
+        .where("user_id", "==", userId)
+        .get();
+
+    // 複合インデックス制約を回避するためメモリ内でソート
+    const components = componentsSnapshot.docs
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        .map(doc => ({ id: doc.id, ...doc.data() } as any))
+        .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
 
   return (
     <div>
@@ -44,7 +49,7 @@ export default async function page() {
                     height={124}
                 />
                 <p>{profile?.email ?? "-"}</p>
-                <p>登録日: {profile?.created_at ?? "-"}</p>
+                <p>登録日: {profile?.updatedAt ?? "-"}</p>
                 <h2>My Components</h2>
                 <Container flex>
                 {components.map((component) => (

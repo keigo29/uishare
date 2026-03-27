@@ -1,14 +1,14 @@
-// NextResponse(API RoutesやRoute Handlersのレスポンスを構築するために使用される、HTTPレスポンスを生成するためのオブジェクト) をインポート
 import { NextResponse, NextRequest } from "next/server";
-import { db } from "@/lib/db";
+import { adminDb } from "@/lib/firebase/server";
 import { redirect } from "next/navigation";
 
 import { getServerSession } from "next-auth";           
 import { authOptions } from "@/lib/auth";              
 
 export const runtime = "nodejs";
+
 type ComponentData = {
-    id: number;
+    id: string; // Changed from number to string for Firestore
     name: string;
     category: string;
     description: string;
@@ -34,16 +34,16 @@ export async function POST(req: NextRequest) {
     if(!user){
         return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
-    // ③ users.id の確定（session.user.id を優先。無ければ email → id 解決）
-    let user_id = (user as any).id as number | undefined;
+
+    // users.id (Firestoreではemail)
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    let user_id = (user as any).id as string | undefined;
     if(!user_id && user.email){
-        const stmt = db.prepare('SELECT id FROM users WHERE email =?')
-        const result = stmt.get(session.user.email)
-        user_id = result?.id ?? undefined;
+        user_id = user.email;
     }
-     // ④ それでも取得できなければサインインへ（初回直後の同期ズレ対策）
-  if (!user_id) redirect("/api/auth/signin");
-    // ComponentInput 型を定義
+    
+    if (!user_id) redirect("/api/auth/signin");
+
     const { name, category, description, code, style, image }: ComponentInput =
         await req.json();
 
@@ -55,11 +55,19 @@ export async function POST(req: NextRequest) {
     }
 
     try {
-        const stmt = db.prepare(
-            "INSERT INTO components(name, category, description, code, style, image, user_id) VALUES (?,?,?,?,?,?,?)"
-        );
-        const result = stmt.run(name, category, description, code, style, image, user_id);
-        return NextResponse.json({ success: true, id: result.lastInsertRowid });
+        const componentsRef = adminDb.collection("components");
+        const newDoc = await componentsRef.add({
+            name,
+            category,
+            description: description ?? null,
+            code,
+            style,
+            image: image ?? null,
+            user_id,
+            created_at: new Date().toISOString()
+        });
+
+        return NextResponse.json({ success: true, id: newDoc.id });
     } catch (error) {
         if (error instanceof Error) {
             console.error(error.message);
@@ -72,9 +80,32 @@ export async function POST(req: NextRequest) {
 }
 
 export async function GET() {
-    const stmt = db.prepare(
-        "SELECT * FROM components ORDER BY created_at DESC"
-    );
-    const components = stmt.all() as ComponentData[];
-    return NextResponse.json(components);
+    try {
+        const snapshot = await adminDb.collection("components")
+            .orderBy("created_at", "desc")
+            .get();
+        
+        const components: ComponentData[] = snapshot.docs.map(doc => {
+            const data = doc.data();
+            return {
+                id: doc.id,
+                name: data.name,
+                category: data.category,
+                description: data.description,
+                code: data.code,
+                style: data.style,
+                image: data.image,
+                created_at: data.created_at,
+                user_id: data.user_id,
+            };
+        });
+        
+        return NextResponse.json(components);
+    } catch (error) {
+        console.error("GET components error:", error);
+        return NextResponse.json(
+            { error: "コンポーネント取得中にエラーが発生しました。" },
+            { status: 500 }
+        );
+    }
 }

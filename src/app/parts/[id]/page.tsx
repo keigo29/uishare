@@ -1,4 +1,4 @@
-import { db } from "@/lib/db";
+import { adminDb } from "@/lib/firebase/server";
 import React from "react";
 import PageTitle from "@/components/atoms/title/title";
 import Container from "@/components/layout/Container/container";
@@ -10,9 +10,10 @@ import Title from "@/components/atoms/title/title";
 
 export default async function partsDetail({ params }: { params: Promise<{ id: string }> }) {
     const {id} = await params;
-    const stmt = db.prepare("SELECT * FROM components WHERE id = ?");
-    const component = stmt.get(id);
-    if(!component)return notFound();
+    const docSnap = await adminDb.collection("components").doc(id).get();
+    if(!docSnap.exists) return notFound();
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const component = docSnap.data() as any;
   return (
     <div className={`Inner ${styles.partsDetail}`}>
         <Container flex>
